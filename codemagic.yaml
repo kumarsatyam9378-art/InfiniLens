@@ -1,0 +1,39 @@
+workflows:
+  android-debug-build:
+    name: InfiniLens Pro - Debug APK
+    max_build_duration: 60
+    environment:
+      java: 17
+      android_signing:
+        - keystore_reference  # not needed for debug
+    scripts:
+      - name: Set up local.properties
+        script: |
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+
+      - name: Make gradlew executable
+        script: |
+          chmod +x gradlew
+
+      - name: Create placeholder model assets
+        script: |
+          mkdir -p app/src/main/assets/models
+          mkdir -p app/src/main/assets/luts
+          # Placeholder empty files so assets folder isn't empty
+          touch app/src/main/assets/models/.gitkeep
+          touch app/src/main/assets/luts/.gitkeep
+
+      - name: Build Debug APK
+        script: |
+          ./gradlew assembleDebug --stacktrace
+
+    artifacts:
+      - app/build/outputs/apk/debug/**.apk
+
+    publishing:
+      email:
+        recipients:
+          - kumarsatyam9378@gmail.com   # <-- apna email yahan daalo
+        notify:
+          success: true
+          failure: true
